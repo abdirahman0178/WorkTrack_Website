@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>WorkTrack — Managers</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><div class="sidebar-logo-icon">🏢</div><div><h2>WorkTrack</h2><p>v1.0</p></div></div></div>
+    <div class="sidebar-user"><div class="user-avatar" id="sb-avatar">AD</div><div class="user-info"><p id="sb-name">-</p><span id="sb-role">-</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Guud</div>
+      <a class="nav-item" data-page="dashboard" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section">Maamul</div>
+      <a class="nav-item" data-page="attendance" href="attendance.html"><span class="nav-icon">✅</span> Xaadiris</a>
+      <a class="nav-item" data-page="payroll" href="payroll.html"><span class="nav-icon">💰</span> Mushaar</a>
+      <a class="nav-item admin-only" data-page="staff" href="staff.html"><span class="nav-icon">👥</span> Shaqaalaha</a>
+      <a class="nav-item admin-only" data-page="managers" href="managers.html"><span class="nav-icon">🎯</span> Managers</a>
+      <a class="nav-item admin-only" data-page="reports" href="reports.html"><span class="nav-icon">📋</span> Warbixinta</a>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn" onclick="logout()">🚪 Ka Bax</button></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div><div class="topbar-title">🎯 Managers</div><div class="topbar-sub">Koox kasta manager</div></div>
+      <div class="topbar-right">
+        <button class="btn btn-blue" onclick="openAdd()">➕ Manager Kudar</button>
+        <span class="date-badge" id="today-date"></span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Manager</th><th>Koox</th><th>Shaqaale</th><th>Password</th><th>Ficil</th></tr></thead>
+            <tbody id="mgr-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-mgr">
+  <div class="modal">
+    <div class="modal-header"><h3>➕ Manager Cusub</h3><button class="modal-close" onclick="closeModal('modal-mgr')">✕</button></div>
+    <div class="modal-body">
+      <div class="grid-2">
+        <div class="form-group"><label>Magaca Hore</label><input type="text" id="mf-fname" placeholder="Faadumo"/></div>
+        <div class="form-group"><label>Magaca Dambe</label><input type="text" id="mf-lname" placeholder="Omar"/></div>
+      </div>
+      <div class="form-group"><label>Koox</label><select id="mf-team"></select></div>
+      <div class="form-group"><label>Password</label><input type="text" id="mf-pass" value="mgr123"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-mgr')">Jooji</button>
+      <button class="btn btn-blue" onclick="saveMgr()">💾 Keydi</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../js/app.js"></script>
+<script>
+(function(){
+  requireAuth(); setupSidebar('managers');
+  renderMgr();
+  function renderMgr(){
+    document.getElementById('mgr-body').innerHTML = DB.managers.map(m=>{
+      const cnt = DB.staff.filter(s=>s.teamId===m.teamId&&s.status!=='inactive').length;
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:9px"><div class="avatar av-4">${initials(m.name)}</div><span style="font-weight:600">${m.name}</span></div></td>
+        <td><span class="badge badge-blue">${getTeamName(m.teamId)}</span></td>
+        <td>${cnt} shaqaale</td>
+        <td style="font-family:monospace;color:var(--gray)">${m.password||'mgr123'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="delMgr('${m.id}')">🗑️</button></td>
+      </tr>`;
+    }).join('');
+  }
+  window.openAdd=function(){
+    document.getElementById('mf-fname').value='';
+    document.getElementById('mf-lname').value='';
+    document.getElementById('mf-pass').value='mgr123';
+    document.getElementById('mf-team').innerHTML=DB.teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+    openModal('modal-mgr');
+  };
+  window.saveMgr=function(){
+    const fn=document.getElementById('mf-fname').value.trim();
+    const ln=document.getElementById('mf-lname').value.trim();
+    const tid=document.getElementById('mf-team').value;
+    const pw=document.getElementById('mf-pass').value||'mgr123';
+    if(!fn){showToast('⚠️ Magaca geli!');return;}
+    DB.managers.push({id:`m${DB.nextManagerId++}`,name:`${fn} ${ln}`.trim(),teamId:tid,password:pw});
+    saveDB();closeModal('modal-mgr');renderMgr();showToast('✅ Manager la kudaray!');
+  };
+  window.delMgr=function(id){
+    if(!confirm('Manager tirtiri?'))return;
+    DB.managers=DB.managers.filter(m=>m.id!==id);
+    saveDB();renderMgr();showToast('🗑️ La tirtiraytay');
+  };
+})();
+</script>
+</body>
+</html>

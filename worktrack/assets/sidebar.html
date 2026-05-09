@@ -1,0 +1,51 @@
+<!-- ════ SIDEBAR (shared across all pages) ════ -->
+<div class="sidebar" id="sidebar">
+
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🏢</div>
+      <div>
+        <h2>WorkTrack</h2>
+        <p>v1.0</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-user">
+    <div class="user-avatar" id="sb-avatar">AD</div>
+    <div class="user-info">
+      <p id="sb-name">Admin</p>
+      <span id="sb-role">Administrator</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Guud</div>
+    <a class="nav-item" data-page="dashboard" href="dashboard.html">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="nav-section">Maamul</div>
+    <a class="nav-item" data-page="attendance" href="attendance.html">
+      <span class="nav-icon">✅</span> Xaadiris
+    </a>
+    <a class="nav-item" data-page="payroll" href="payroll.html">
+      <span class="nav-icon">💰</span> Mushaar
+    </a>
+    <a class="nav-item admin-only" data-page="staff" href="staff.html">
+      <span class="nav-icon">👥</span> Shaqaalaha
+    </a>
+    <a class="nav-item admin-only" data-page="managers" href="managers.html">
+      <span class="nav-icon">🎯</span> Managers
+    </a>
+    <a class="nav-item admin-only" data-page="reports" href="reports.html">
+      <span class="nav-icon">📋</span> Warbixinta
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="logout()">🚪 Ka Bax</button>
+  </div>
+
+</div>
+<!-- ════ END SIDEBAR ════ -->

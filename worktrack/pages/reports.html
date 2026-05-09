@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>WorkTrack — Warbixinta</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><div class="sidebar-logo-icon">🏢</div><div><h2>WorkTrack</h2><p>v1.0</p></div></div></div>
+    <div class="sidebar-user"><div class="user-avatar" id="sb-avatar">AD</div><div class="user-info"><p id="sb-name">-</p><span id="sb-role">-</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Guud</div>
+      <a class="nav-item" data-page="dashboard" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section">Maamul</div>
+      <a class="nav-item" data-page="attendance" href="attendance.html"><span class="nav-icon">✅</span> Xaadiris</a>
+      <a class="nav-item" data-page="payroll" href="payroll.html"><span class="nav-icon">💰</span> Mushaar</a>
+      <a class="nav-item admin-only" data-page="staff" href="staff.html"><span class="nav-icon">👥</span> Shaqaalaha</a>
+      <a class="nav-item admin-only" data-page="managers" href="managers.html"><span class="nav-icon">🎯</span> Managers</a>
+      <a class="nav-item admin-only" data-page="reports" href="reports.html"><span class="nav-icon">📋</span> Warbixinta</a>
+    </nav>
+    <div class="sidebar-footer"><button class="logout-btn" onclick="logout()">🚪 Ka Bax</button></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div><div class="topbar-title">📋 Warbixinta</div><div class="topbar-sub">Xaadiris & Mushaar Kooban</div></div>
+      <div class="topbar-right">
+        <select id="rpt-month" onchange="renderReports()" style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit"></select>
+        <button class="btn btn-blue" onclick="window.print()">🖨️ Daabac</button>
+        <span class="date-badge" id="today-date"></span>
+      </div>
+    </div>
+    <div class="content" id="rpt-content"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="../js/app.js"></script>
+<script>
+(function(){
+  requireAuth(); setupSidebar('reports');
+  buildMonthOptions('rpt-month');
+  renderReports();
+  window.renderReports=function(){
+    const mk=document.getElementById('rpt-month').value;
+    const [y,m]=mk.split('-').map(Number);
+    const wd=getWorkingDays(mk);
+    const staff=DB.staff.filter(s=>s.status!=='inactive');
+    const rows=staff.map(s=>({s,days:getStaffAttendance(s.id,mk),earned:calcEarned(s.id,mk)}));
+    rows.forEach(r=>r.pct=wd?Math.round(r.days/wd*100):0);
+    const total=rows.reduce((a,r)=>a+r.earned,0);
+    const avgAtt=rows.length?Math.round(rows.reduce((a,r)=>a+r.pct,0)/rows.length):0;
+    document.getElementById('rpt-content').innerHTML=`
+      <div class="metrics-grid" style="margin-bottom:20px">
+        <div class="metric-card mc-blue"><div class="mc-label">Shaqaale</div><div class="mc-value">${staff.length}</div></div>
+        <div class="metric-card mc-green"><div class="mc-label">Celcelis Xaadiris</div><div class="mc-value">${avgAtt}%</div></div>
+        <div class="metric-card mc-amber"><div class="mc-label">Mushaar Baxay</div><div class="mc-value" style="font-size:18px">${fmt(total)}</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>📋 ${MONTHS[m-1]} ${y} — Warbixinta Dhammaystiran</h3></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Magaca</th><th>Koox</th><th>Maalin</th><th>Xaadiris%</th><th>Mushaar Buuxa</th><th>La Xisaabiyay</th></tr></thead>
+          <tbody>${rows.map(r=>`<tr>
+            <td style="font-weight:600">${r.s.name}</td>
+            <td>${getTeamName(r.s.teamId)}</td>
+            <td>${r.days}/${wd}</td>
+            <td><span class="badge ${r.pct>=90?'badge-green':r.pct>=60?'badge-amber':'badge-red'}">${r.pct}%</span></td>
+            <td>${fmt(r.s.salary)}</td>
+            <td style="font-weight:700;color:var(--blue)">${fmt(r.earned)}</td>
+          </tr>`).join('')}
+          <tr style="background:#eff6ff;font-weight:700">
+            <td colspan="5" style="text-align:right;padding-right:16px">Wadarta:</td>
+            <td style="color:var(--blue)">${fmt(total)}</td>
+          </tr></tbody>
+        </table></div>
+      </div>`;
+  };
+})();
+</script>
+</body>
+</html>

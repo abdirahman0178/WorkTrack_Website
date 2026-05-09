@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkTrack — Gal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="login-page">
+  <div class="login-card">
+
+    <div class="login-logo">
+      <div class="login-logo-icon">🏢</div>
+      <div class="login-logo-text">
+        <h1>WorkTrack</h1>
+        <p>Xaadiris & Mushaar Nidaam</p>
+      </div>
+    </div>
+
+    <!-- Role switch -->
+    <div class="role-switch">
+      <button class="role-btn active" onclick="setRole('admin', this)">👑 Admin</button>
+      <button class="role-btn"        onclick="setRole('manager', this)">👤 Manager</button>
+    </div>
+
+    <!-- Manager select (shown only for manager role) -->
+    <div class="form-group" id="manager-wrap" style="display:none">
+      <label>Kooxda Manager</label>
+      <select id="login-manager"></select>
+    </div>
+
+    <div class="form-group">
+      <label>Magacaaga</label>
+      <input type="text" id="login-name" placeholder="Magacaaga geli..." />
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••"
+             onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+
+    <button class="btn-login" onclick="doLogin()">🚀 Gal Nidaamka</button>
+
+    <p class="login-hint">Admin: <b>admin123</b> &nbsp;|&nbsp; Manager: <b>mgr123</b></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+<script>
+  let selectedRole = 'admin';
+
+  // Populate manager dropdown
+  function populateManagers() {
+    const sel = document.getElementById('login-manager');
+    sel.innerHTML = DB.managers
+      .map(m => `<option value="${m.id}">${m.name} — ${getTeamName(m.teamId)}</option>`)
+      .join('');
+  }
+
+  function setRole(role, btn) {
+    selectedRole = role;
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('manager-wrap').style.display = role === 'manager' ? 'block' : 'none';
+    if (role === 'manager') populateManagers();
+  }
+
+  function doLogin() {
+    const name = document.getElementById('login-name').value.trim();
+    const pass = document.getElementById('login-pass').value;
+
+    if (!name) { showToast('⚠️ Magacaaga geli!'); return; }
+
+    if (selectedRole === 'admin') {
+      if (pass !== 'admin123') { showToast('❌ Password khaldan!'); return; }
+      setCurrentUser({ role:'admin', name, teamId: null });
+      window.location.href = 'pages/dashboard.html';
+
+    } else {
+      const mgId = document.getElementById('login-manager').value;
+      const mg   = getManager(mgId);
+      if (!mg) { showToast('❌ Manager dooro!'); return; }
+      if (pass !== (mg.password || 'mgr123')) { showToast('❌ Password khaldan!'); return; }
+      setCurrentUser({ role:'manager', name: mg.name, teamId: mg.teamId, managerId: mg.id });
+      window.location.href = 'pages/dashboard.html';
+    }
+  }
+
+  // If already logged in, redirect
+  if (getCurrentUser()) window.location.href = 'pages/dashboard.html';
+</script>
+</body>
+</html>

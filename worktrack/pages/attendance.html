@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorkTrack — Xaadiris</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">🏢</div>
+        <div><h2>WorkTrack</h2><p>v1.0</p></div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sb-avatar">AD</div>
+      <div class="user-info"><p id="sb-name">-</p><span id="sb-role">-</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Guud</div>
+      <a class="nav-item" data-page="dashboard" href="dashboard.html"><span class="nav-icon">📊</span> Dashboard</a>
+      <div class="nav-section">Maamul</div>
+      <a class="nav-item" data-page="attendance" href="attendance.html"><span class="nav-icon">✅</span> Xaadiris</a>
+      <a class="nav-item" data-page="payroll"    href="payroll.html"><span class="nav-icon">💰</span> Mushaar</a>
+      <a class="nav-item admin-only" data-page="staff"    href="staff.html"><span class="nav-icon">👥</span> Shaqaalaha</a>
+      <a class="nav-item admin-only" data-page="managers" href="managers.html"><span class="nav-icon">🎯</span> Managers</a>
+      <a class="nav-item admin-only" data-page="reports"  href="reports.html"><span class="nav-icon">📋</span> Warbixinta</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">🚪 Ka Bax</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">✅ Xaadiris</div>
+        <div class="topbar-sub" id="page-sub">Maalin kasta xaadiris</div>
+      </div>
+      <div class="topbar-right">
+        <input type="date" id="att-date"
+               style="padding:7px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit"
+               onchange="renderTable()" />
+        <button class="btn btn-green" onclick="saveAttendance()">💾 Keydi</button>
+        <span class="date-badge" id="today-date"></span>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Team tabs -->
+      <div class="section-tabs" id="team-tabs"></div>
+
+      <!-- Summary chips -->
+      <div id="att-summary" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap"></div>
+
+      <!-- QR notice -->
+      <div class="card" style="margin-bottom:16px;background:#eff6ff;border-color:#bfdbfe">
+        <div style="padding:12px 16px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:20px">📷</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600;color:#1e40af">QR Code Xaadiris</div>
+            <div style="font-size:12px;color:#3b82f6">Shaqaalaha QR-kooda gujir si aad ugu xaadiriso automatic</div>
+          </div>
+          <button class="btn btn-blue btn-sm" onclick="openQRScanner()">📷 Scan QR</button>
+        </div>
+      </div>
+
+      <!-- Attendance table -->
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Shaqaalaha</th>
+              <th>ID</th>
+              <th>Xaadiris</th>
+              <th>QR Code</th>
+              <th>Bisha Joogay</th>
+            </tr></thead>
+            <tbody id="att-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mark all buttons -->
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn btn-green" onclick="markAll('present')">✅ Dhammaan Jira</button>
+        <button class="btn btn-danger" onclick="markAll('absent')">❌ Dhammaan Maqan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📷 QR Code Xaadiris</h3>
+      <button class="modal-close" onclick="closeModal('modal-qr')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--gray);margin-bottom:16px">
+        Shaqaalaha QR-kooda scan garee si uu automatic xaadiris ugu galo.
+      </p>
+      <div id="qr-staff-list" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-qr')">Xir</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../js/app.js"></script>
+<script src="../js/attendance.js"></script>
+</body>
+</html>
